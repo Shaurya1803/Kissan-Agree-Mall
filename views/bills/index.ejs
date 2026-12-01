@@ -1,0 +1,34 @@
+<%- include('../partials/header', { title: 'Bills' }) %>
+<div class="flex flex-wrap items-end justify-between gap-3 mt-10">
+  <h1 class="font-serif text-3xl md:text-4xl">Bills</h1>
+  <a href="/bills/new" class="bg-forest text-cream rounded-full px-5 py-2.5 hover:bg-brand">New bill</a>
+</div>
+<form method="get" class="mt-6 flex flex-wrap gap-3">
+  <input name="q" value="<%= q %>" placeholder="Search bill number or customer" class="bg-cream rounded-full px-5 py-2.5 w-full sm:w-80 focus:outline-brand">
+  <button class="bg-sage/60 rounded-full px-5 py-2.5 hover:bg-sage">Search</button>
+</form>
+<% if (!bills.length) { %>
+  <div class="mt-6 bg-cream rounded-3xl p-10 text-center">
+    <p class="font-serif text-2xl"><%= q ? 'No bills match this search' : 'No bills yet' %></p>
+    <p class="mt-2"><%= q ? 'Try a different bill number or name.' : 'Create the first bill to start tracking sales.' %></p>
+  </div>
+<% } else { %>
+<div class="mt-6 bg-cream rounded-3xl overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="text-forest/70"><tr><th class="px-6 py-4 font-medium">Bill</th><th class="px-4 py-4 font-medium">Date</th><th class="px-4 py-4 font-medium">Customer</th><th class="px-4 py-4 font-medium">Payment</th><th class="px-4 py-4 font-medium">Total</th><th class="px-6 py-4 font-medium">Status</th></tr></thead>
+    <tbody class="divide-y divide-sage/40">
+      <% bills.forEach(b => { %>
+      <tr class="hover:bg-wheat/30 <%= b.status === 'cancelled' ? 'opacity-60' : '' %>">
+        <td class="px-6 py-4"><a href="/bills/<%= b._id %>" class="font-medium underline-offset-4 hover:underline"><%= b.billNo %></a></td>
+        <td class="px-4 py-4"><%= fmtDate(b.date) %></td>
+        <td class="px-4 py-4"><%= b.customerName %></td>
+        <td class="px-4 py-4"><span class="rounded-full px-3 py-1 text-xs <%= b.paymentType === 'credit' ? 'bg-warn/15 text-warn' : 'bg-brand/10 text-brand' %>"><%= b.paymentType === 'credit' ? 'Credit' : 'Cash' %></span></td>
+        <td class="px-4 py-4 font-medium"><%= fmtINR(b.total) %></td>
+        <td class="px-6 py-4"><%= b.status === 'cancelled' ? 'Cancelled' : 'Active' %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

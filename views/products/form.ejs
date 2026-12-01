@@ -1,0 +1,37 @@
+<%- include('../partials/header', { title: isNew ? 'Add product' : 'Edit product' }) %>
+<% const f = 'w-full bg-cream rounded-2xl px-4 py-3 focus:outline-brand'; const b = product.batch || {}; %>
+<div class="max-w-2xl mx-auto mt-10">
+  <h1 class="font-serif text-3xl md:text-4xl"><%= isNew ? 'Add product' : 'Edit ' + product.name %></h1>
+  <% if (error) { %><p class="mt-4 rounded-2xl bg-danger/10 text-danger px-4 py-3"><%= error %></p><% } %>
+
+  <form method="post" action="<%= isNew ? '/products' : '/products/' + product._id + '?_method=PUT' %>" class="mt-6 grid gap-5 sm:grid-cols-2">
+    <label class="sm:col-span-2">Product name
+      <input name="name" required value="<%= product.name || '' %>" class="<%= f %> mt-1" placeholder="e.g. Wheat Seed HD-2967"></label>
+    <label class="sm:col-span-2">Name in Hindi (for printed bills)
+      <input name="nameHi" value="<%= product.nameHi || '' %>" class="<%= f %> mt-1" placeholder="गेहूं बीज"></label>
+    <label>Category
+      <select name="category" class="<%= f %> mt-1"><% categories.forEach(c => { %><option <%= product.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+    <label>Unit
+      <select name="unit" class="<%= f %> mt-1"><% units.forEach(u => { %><option <%= product.unit === u ? 'selected' : '' %>><%= u %></option><% }) %></select></label>
+    <label>Selling price (₹ per unit)
+      <input name="price" type="number" min="0" step="0.01" required value="<%= product.price ?? '' %>" class="<%= f %> mt-1"></label>
+    <label>Low-stock alert at
+      <input name="minStock" type="number" min="0" value="<%= product.minStock ?? 5 %>" class="<%= f %> mt-1"></label>
+
+    <% if (isNew) { %>
+    <fieldset class="sm:col-span-2 mt-2 border-t border-sage/60 pt-5 grid gap-5 sm:grid-cols-2">
+      <legend class="font-serif text-xl pb-3">First batch (optional)</legend>
+      <label>Batch number<input name="batch[batchNo]" value="<%= b.batchNo || '' %>" class="<%= f %> mt-1"></label>
+      <label>Expiry date<input name="batch[expiry]" type="date" value="<%= b.expiry || '' %>" class="<%= f %> mt-1"></label>
+      <label>Quantity<input name="batch[qty]" type="number" min="0" step="any" value="<%= b.qty || '' %>" class="<%= f %> mt-1"></label>
+      <label>Cost price (₹ per unit)<input name="batch[costPrice]" type="number" min="0" step="0.01" value="<%= b.costPrice || '' %>" class="<%= f %> mt-1"></label>
+    </fieldset>
+    <% } %>
+
+    <div class="sm:col-span-2 flex gap-3">
+      <button class="bg-forest text-cream rounded-full px-6 py-3 hover:bg-brand"><%= isNew ? 'Save product' : 'Save changes' %></button>
+      <a href="<%= isNew ? '/products' : '/products/' + product._id %>" class="rounded-full px-6 py-3 bg-sage/50 hover:bg-sage">Cancel</a>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

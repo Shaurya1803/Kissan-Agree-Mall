@@ -1,0 +1,63 @@
+<%- include('../partials/header', { title: farmer.name }) %>
+<% const f = 'bg-wheat/40 rounded-2xl px-4 py-2.5 w-full focus:outline-brand'; const di = summary.nextDue ? dueInfo(summary.nextDue) : null; %>
+<a href="/farmers" class="inline-block mt-8 text-sm underline-offset-4 hover:underline">All farmers</a>
+<div class="flex flex-wrap items-start justify-between gap-4 mt-2">
+  <div>
+    <h1 class="font-serif text-3xl md:text-4xl"><%= farmer.name %></h1>
+    <p class="text-forest/70 mt-1"><%= [farmer.village, farmer.phone].filter(Boolean).join(' · ') || 'No contact details' %></p>
+  </div>
+  <div class="flex gap-3">
+    <a href="/farmers/<%= farmer._id %>/edit" class="rounded-full px-5 py-2.5 bg-sage/50 hover:bg-sage">Edit</a>
+    <form method="post" action="/farmers/<%= farmer._id %>?_method=DELETE" onsubmit="return confirm('Delete this farmer and their ledger?')">
+      <button class="rounded-full px-5 py-2.5 bg-danger/10 text-danger hover:bg-danger/20">Delete</button></form>
+  </div>
+</div>
+<% if (error) { %><p class="mt-4 rounded-2xl bg-danger/10 text-danger px-4 py-3"><%= error %></p><% } %>
+
+<div class="grid gap-4 sm:grid-cols-3 mt-6">
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Pending balance</p>
+    <p class="font-serif text-3xl mt-1 <%= summary.balance > 0 ? 'text-danger' : '' %>"><%= summary.balance > 0 ? fmtINR(summary.balance) : 'Clear' %></p>
+    <% if (di) { %><span class="inline-block mt-2 rounded-full px-3 py-1 text-xs <%= di.cls %>"><%= di.label %> · <%= fmtDate(summary.nextDue) %></span><% } %></div>
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Total credit given</p><p class="font-serif text-3xl mt-1"><%= fmtINR(summary.totalCredit) %></p></div>
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Total paid</p><p class="font-serif text-3xl mt-1"><%= fmtINR(summary.totalPaid) %></p></div>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-2 mt-6">
+  <form method="post" action="/farmers/<%= farmer._id %>/credit" class="bg-cream rounded-3xl p-6 grid gap-3 sm:grid-cols-2 items-end">
+    <h2 class="font-serif text-xl sm:col-span-2">Give credit (udhaar)</h2>
+    <label class="text-sm">Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required class="<%= f %> mt-1"></label>
+    <label class="text-sm">Pay by<input name="dueDate" type="date" value="<%= defaultDue %>" required class="<%= f %> mt-1"></label>
+    <label class="text-sm sm:col-span-2">Note<input name="note" placeholder="e.g. Wheat seed 20 kg" class="<%= f %> mt-1"></label>
+    <button class="sm:col-span-2 bg-forest text-cream rounded-full px-5 py-2.5 hover:bg-brand">Add credit</button>
+  </form>
+  <form method="post" action="/farmers/<%= farmer._id %>/payment" class="bg-cream rounded-3xl p-6 grid gap-3 items-end content-start">
+    <h2 class="font-serif text-xl">Record payment</h2>
+    <label class="text-sm">Amount received (₹)<input name="amount" type="number" min="0.01" step="0.01" max="<%= summary.balance %>" required <%= summary.balance <= 0 ? 'disabled' : '' %> class="<%= f %> mt-1"></label>
+    <label class="text-sm">Note<input name="note" placeholder="e.g. Cash after harvest" <%= summary.balance <= 0 ? 'disabled' : '' %> class="<%= f %> mt-1"></label>
+    <button <%= summary.balance <= 0 ? 'disabled' : '' %> class="bg-brand text-cream rounded-full px-5 py-2.5 hover:bg-forest disabled:opacity-40 disabled:hover:bg-brand">Save payment</button>
+    <% if (summary.balance <= 0) { %><p class="text-sm text-forest/70">Nothing pending, so there is no payment to record.</p><% } %>
+  </form>
+</div>
+
+<h2 class="font-serif text-2xl mt-10">Ledger</h2>
+<div class="mt-4 bg-cream rounded-3xl overflow-x-auto">
+  <% if (!ledger.length) { %><p class="p-8 text-center">No entries yet. Give credit or record a payment above.</p><% } else { %>
+  <table class="w-full text-left text-sm">
+    <thead class="text-forest/70"><tr><th class="px-6 py-4 font-medium">Date</th><th class="px-4 py-4 font-medium">Entry</th><th class="px-4 py-4 font-medium">Note</th><th class="px-4 py-4 font-medium">Amount</th><th class="px-4 py-4 font-medium">Balance after</th><th class="px-6 py-4"></th></tr></thead>
+    <tbody class="divide-y divide-sage/40">
+      <% ledger.forEach(e => { %>
+      <tr>
+        <td class="px-6 py-4"><%= fmtDate(e.date) %></td>
+        <td class="px-4 py-4"><span class="rounded-full px-3 py-1 text-xs <%= e.type === 'credit' ? 'bg-warn/15 text-warn' : 'bg-brand/10 text-brand' %>"><%= e.type === 'credit' ? 'Credit' : 'Payment' %></span>
+          <% if (e.type === 'credit' && e.dueDate) { %><div class="text-forest/60 mt-1">Pay by <%= fmtDate(e.dueDate) %></div><% } %></td>
+        <td class="px-4 py-4"><%= e.note || '–' %></td>
+        <td class="px-4 py-4 font-medium"><%= e.type === 'credit' ? '+' : '−' %><%= fmtINR(e.amount) %></td>
+        <td class="px-4 py-4"><%= fmtINR(e.running) %></td>
+        <td class="px-6 py-4 text-right"><% if (e.bill) { %><a href="/bills/<%= e.bill %>" class="underline underline-offset-4">View bill</a><% } else { %><form method="post" action="/farmers/<%= farmer._id %>/entries/<%= e._id %>?_method=DELETE" onsubmit="return confirm('Remove this entry? The balance will change.')"><button class="text-danger hover:underline underline-offset-4">Remove</button></form><% } %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

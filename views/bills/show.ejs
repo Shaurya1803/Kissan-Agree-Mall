@@ -1,0 +1,70 @@
+<%- include('../partials/header', { title: bill.billNo }) %>
+<div class="mt-8 flex flex-wrap items-center justify-between gap-3 print:hidden">
+  <a href="/bills" class="text-sm underline-offset-4 hover:underline">All bills</a>
+  <div class="flex gap-3">
+    <button onclick="window.print()" class="rounded-full px-5 py-2.5 bg-forest text-cream hover:bg-brand">Print bill</button>
+    <% if (bill.status === 'active') { %>
+    <form method="post" action="/bills/<%= bill._id %>/cancel" onsubmit="return confirm('Cancel this bill? Stock goes back to its batches and any credit entry is removed.')">
+      <button class="rounded-full px-5 py-2.5 bg-danger/10 text-danger hover:bg-danger/20">Cancel bill</button></form>
+    <% } %>
+  </div>
+</div>
+<% if (error) { %><p class="mt-4 rounded-2xl bg-danger/10 text-danger px-4 py-3 print:hidden"><%= error %></p><% } %>
+
+<article class="relative mt-4 max-w-3xl mx-auto bg-cream print:bg-white rounded-3xl print:rounded-none p-8 print:p-0 text-forest print:text-black">
+  <% if (bill.status === 'cancelled') { %>
+    <p class="mb-4 text-center rounded-2xl bg-danger/10 text-danger py-2 font-medium">रद्द / CANCELLED</p>
+  <% } %>
+  <header class="text-center border-b border-sage/60 print:border-black/40 pb-4">
+    <h1 class="font-serif text-3xl"><%= shop.name %></h1>
+    <% if (shop.address) { %><p><%= shop.address %></p><% } %>
+    <% if (shop.phone) { %><p>फ़ोन / Phone: <%= shop.phone %></p><% } %>
+  </header>
+
+  <div class="mt-4 flex flex-wrap justify-between gap-2 text-sm">
+    <div>
+      <p>बिल नं. / Bill no: <strong><%= bill.billNo %></strong></p>
+      <p>दिनांक / Date: <%= fmtDate(bill.date) %></p>
+    </div>
+    <div class="sm:text-right">
+      <p>ग्राहक / Customer: <strong><%= bill.customerName %></strong></p>
+      <p>भुगतान / Payment: <strong><%= bill.paymentType === 'credit' ? 'उधार / Credit' : 'नकद / Cash' %></strong></p>
+      <% if (bill.paymentType === 'credit' && bill.dueDate) { %><p>भुगतान की तिथि / Pay by: <%= fmtDate(bill.dueDate) %></p><% } %>
+    </div>
+  </div>
+
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-y border-sage/60 print:border-black/40">
+        <th class="py-2 pr-2 font-medium">#</th><th class="py-2 pr-2 font-medium">उत्पाद / Product</th><th class="py-2 pr-2 font-medium">बैच / Batch</th>
+        <th class="py-2 pr-2 font-medium">एक्सपायरी / Expiry</th><th class="py-2 pr-2 font-medium text-right">मात्रा / Qty</th><th class="py-2 pr-2 font-medium text-right">दर / Rate</th><th class="py-2 font-medium text-right">राशि / Amount</th>
+      </tr></thead>
+      <tbody>
+        <% bill.items.forEach((i, n) => { %>
+        <tr class="border-b border-sage/40 print:border-black/20 align-top">
+          <td class="py-2 pr-2"><%= n + 1 %></td>
+          <td class="py-2 pr-2"><%= i.name %><% if (i.nameHi) { %><div class="text-xs opacity-70"><%= i.nameHi %></div><% } %></td>
+          <td class="py-2 pr-2"><%= i.batchNo %></td>
+          <td class="py-2 pr-2 whitespace-nowrap"><%= fmtDate(i.expiry) %></td>
+          <td class="py-2 pr-2 text-right whitespace-nowrap"><%= i.qty %> <%= i.unit %></td>
+          <td class="py-2 pr-2 text-right"><%= fmtINR(i.rate) %></td>
+          <td class="py-2 text-right"><%= fmtINR(i.amount) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4 ml-auto max-w-xs text-sm grid gap-1">
+    <div class="flex justify-between"><span>उप-योग / Subtotal</span><span><%= fmtINR(bill.subtotal) %></span></div>
+    <% if (bill.discount > 0) { %><div class="flex justify-between"><span>छूट / Discount</span><span>−<%= fmtINR(bill.discount) %></span></div><% } %>
+    <div class="flex justify-between font-serif text-xl border-t border-sage/60 print:border-black/40 pt-2"><span>कुल / Total</span><span><%= fmtINR(bill.total) %></span></div>
+  </div>
+
+  <footer class="mt-8 flex flex-wrap items-end justify-between gap-4 text-xs opacity-80">
+    <p>कृपया खरीदते समय एक्सपायरी तिथि जाँच लें।<br>Please check the expiry date at the time of purchase.</p>
+    <p>हस्ताक्षर / Signature: ____________</p>
+  </footer>
+  <% if (farmerExists) { %><p class="mt-4 text-sm print:hidden"><a href="/farmers/<%= bill.farmer %>" class="underline underline-offset-4">Open <%= bill.customerName %>'s ledger</a></p><% } %>
+</article>
+<%- include('../partials/footer') %>

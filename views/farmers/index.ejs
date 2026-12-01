@@ -1,0 +1,40 @@
+<%- include('../partials/header', { title: 'Farmers' }) %>
+<div class="flex flex-wrap items-end justify-between gap-3 mt-10">
+  <h1 class="font-serif text-3xl md:text-4xl">Farmers</h1>
+  <a href="/farmers/new" class="bg-forest text-cream rounded-full px-5 py-2.5 hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Add farmer</a>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 mt-6">
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Total pending udhaar</p><p class="font-serif text-3xl mt-1 <%= outstanding > 0 ? 'text-danger' : '' %>"><%= fmtINR(outstanding) %></p></div>
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Farmers with a balance</p><p class="font-serif text-3xl mt-1"><%= owingCount %> <span class="text-base font-sans">of <%= total %></span></p></div>
+</div>
+
+<form method="get" class="mt-6 flex flex-wrap items-center gap-3">
+  <input name="q" value="<%= q %>" placeholder="Search name, village or phone" class="bg-cream rounded-full px-5 py-2.5 w-full sm:w-80 focus:outline-brand">
+  <label class="flex items-center gap-2 bg-cream rounded-full px-5 py-2.5"><input type="checkbox" name="owing" value="1" <%= owing ? 'checked' : '' %> class="accent-[#09814A]"> Balance pending only</label>
+  <button class="bg-sage/60 rounded-full px-5 py-2.5 hover:bg-sage">Filter</button>
+</form>
+
+<% if (!rows.length) { %>
+  <div class="mt-6 bg-cream rounded-3xl p-10 text-center">
+    <p class="font-serif text-2xl"><%= (q || owing) ? 'No farmers match this search' : 'No farmers yet' %></p>
+    <p class="mt-2"><%= (q || owing) ? 'Try a different search or clear the filter.' : 'Add a farmer to start keeping their udhaar book.' %></p>
+  </div>
+<% } else { %>
+  <div class="mt-6 bg-cream rounded-3xl overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="text-forest/70"><tr><th class="px-6 py-4 font-medium">Farmer</th><th class="px-4 py-4 font-medium">Phone</th><th class="px-4 py-4 font-medium">Balance</th><th class="px-6 py-4 font-medium">Next due</th></tr></thead>
+      <tbody class="divide-y divide-sage/40">
+        <% rows.forEach(r => { const di = r.nextDue ? dueInfo(r.nextDue) : null; %>
+        <tr class="hover:bg-wheat/30">
+          <td class="px-6 py-4"><a href="/farmers/<%= r._id %>" class="font-medium underline-offset-4 hover:underline"><%= r.name %></a><% if (r.village) { %><div class="text-forest/60"><%= r.village %></div><% } %></td>
+          <td class="px-4 py-4"><%= r.phone || '–' %></td>
+          <td class="px-4 py-4 font-medium <%= r.balance > 0 ? 'text-danger' : '' %>"><%= r.balance > 0 ? fmtINR(r.balance) : 'Clear' %></td>
+          <td class="px-6 py-4"><% if (di) { %><%= fmtDate(r.nextDue) %> <span class="ml-1 rounded-full px-2 py-0.5 text-xs <%= di.cls %>"><%= di.label %></span><% } else { %>–<% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

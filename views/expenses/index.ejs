@@ -1,0 +1,44 @@
+<%- include('../partials/header', { title: 'Expenses' }) %>
+<% const f = 'bg-wheat/40 rounded-2xl px-4 py-2.5 w-full focus:outline-brand'; const v = values || {}; %>
+<div class="flex flex-wrap items-end justify-between gap-3 mt-10">
+  <h1 class="font-serif text-3xl md:text-4xl">Expenses</h1>
+  <form method="get"><label class="text-sm">Month <input type="month" name="month" value="<%= month %>" onchange="this.form.submit()" class="bg-cream rounded-full px-4 py-2 ml-1 focus:outline-brand"></label></form>
+</div>
+<% if (error) { %><p class="mt-4 rounded-2xl bg-danger/10 text-danger px-4 py-3"><%= error %></p><% } %>
+
+<div class="grid gap-4 lg:grid-cols-3 mt-6">
+  <form method="post" action="/expenses" class="bg-cream rounded-3xl p-6 grid gap-3 content-start">
+    <h2 class="font-serif text-xl">Add expense</h2>
+    <label class="text-sm">Date<input type="date" name="date" required value="<%= v.date || today %>" class="<%= f %> mt-1"></label>
+    <label class="text-sm">Category<select name="category" class="<%= f %> mt-1"><% categories.forEach(c => { %><option <%= v.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+    <label class="text-sm">Amount (₹)<input type="number" name="amount" min="0.01" step="0.01" required value="<%= v.amount || '' %>" class="<%= f %> mt-1"></label>
+    <label class="text-sm">Note<input name="note" value="<%= v.note || '' %>" placeholder="e.g. Shop rent" class="<%= f %> mt-1"></label>
+    <button class="bg-forest text-cream rounded-full px-5 py-2.5 hover:bg-brand">Save expense</button>
+    <p class="text-sm text-forest/70">Don't add stock purchases here. Cost of goods is taken from batch cost prices when you bill.</p>
+  </form>
+
+  <section class="lg:col-span-2 grid gap-4 content-start">
+    <div class="bg-cream rounded-3xl p-6">
+      <p class="text-sm text-forest/70">Total for this month</p>
+      <p class="font-serif text-3xl mt-1"><%= fmtINR(total) %></p>
+      <% breakdown.forEach(b => { %>
+        <div class="mt-3"><div class="flex justify-between text-sm"><span><%= b.name %></span><span><%= fmtINR(b.amount) %></span></div>
+          <div class="h-2 rounded-full bg-wheat/60 mt-1"><div class="h-2 rounded-full bg-brand" style="width: <%= Math.round(b.amount / total * 100) %>%"></div></div></div>
+      <% }) %>
+    </div>
+    <div class="bg-cream rounded-3xl overflow-x-auto">
+      <% if (!list.length) { %><p class="p-8 text-center">No expenses recorded for this month.</p><% } else { %>
+      <table class="w-full text-left text-sm">
+        <thead class="text-forest/70"><tr><th class="px-6 py-4 font-medium">Date</th><th class="px-4 py-4 font-medium">Category</th><th class="px-4 py-4 font-medium">Note</th><th class="px-4 py-4 font-medium">Amount</th><th class="px-6 py-4"></th></tr></thead>
+        <tbody class="divide-y divide-sage/40">
+          <% list.forEach(e => { %>
+          <tr><td class="px-6 py-4"><%= fmtDate(e.date) %></td><td class="px-4 py-4"><%= e.category %></td><td class="px-4 py-4"><%= e.note || '–' %></td><td class="px-4 py-4 font-medium"><%= fmtINR(e.amount) %></td>
+            <td class="px-6 py-4 text-right"><form method="post" action="/expenses/<%= e._id %>?_method=DELETE" onsubmit="return confirm('Remove this expense?')"><button class="text-danger hover:underline underline-offset-4">Remove</button></form></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </section>
+</div>
+<%- include('../partials/footer') %>

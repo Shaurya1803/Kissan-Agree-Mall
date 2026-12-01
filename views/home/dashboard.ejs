@@ -1,0 +1,54 @@
+<%- include('../partials/header', { title: 'Dashboard' }) %>
+<div class="flex flex-wrap items-end justify-between gap-3 mt-10">
+  <div><h1 class="font-serif text-3xl md:text-4xl">Dashboard</h1><p class="text-forest/70 mt-1"><%= monthLabel %></p></div>
+  <a href="/bills/new" class="bg-forest text-cream rounded-full px-5 py-2.5 hover:bg-brand">New bill</a>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-6">
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Sales today</p><p class="font-serif text-3xl mt-1"><%= fmtINR(today.total) %></p><p class="text-sm mt-1"><%= today.count %> bill<%= today.count === 1 ? '' : 's' %></p></div>
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Sales this month</p><p class="font-serif text-3xl mt-1"><%= fmtINR(month.sales) %></p><p class="text-sm mt-1"><%= month.count %> bill<%= month.count === 1 ? '' : 's' %></p></div>
+  <div class="bg-cream rounded-3xl p-6"><p class="text-sm text-forest/70">Net profit this month</p><p class="font-serif text-3xl mt-1 <%= month.net < 0 ? 'text-danger' : '' %>"><%= fmtINR(month.net) %></p><p class="text-sm mt-1">After cost of goods and expenses</p></div>
+  <a href="/farmers?owing=1" class="bg-cream rounded-3xl p-6 hover:bg-wheat/40"><p class="text-sm text-forest/70">Pending udhaar</p><p class="font-serif text-3xl mt-1 <%= udhaar.outstanding > 0 ? 'text-danger' : '' %>"><%= fmtINR(udhaar.outstanding) %></p><p class="text-sm mt-1"><%= udhaar.owing %> farmer<%= udhaar.owing === 1 ? '' : 's' %><%= udhaar.overdueCount ? ', ' + udhaar.overdueCount + ' overdue' : '' %></p></a>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-3 mt-4">
+  <section class="lg:col-span-2 bg-cream rounded-3xl p-6">
+    <h2 class="font-serif text-xl">Sales, last 14 days</h2>
+    <div class="mt-3"><%- include('../partials/barchart', { data: chart, label: 'Daily sales for the last 14 days', empty: 'No sales in the last 14 days. Create a bill to see it here.' }) %></div>
+  </section>
+  <section class="bg-cream rounded-3xl p-6 text-sm">
+    <h2 class="font-serif text-xl">This month's profit</h2>
+    <dl class="mt-3 grid gap-2">
+      <div class="flex justify-between"><dt>Sales</dt><dd><%= fmtINR(month.sales) %></dd></div>
+      <div class="flex justify-between"><dt>Cost of goods</dt><dd>−<%= fmtINR(month.cost) %></dd></div>
+      <div class="flex justify-between border-t border-sage/60 pt-2"><dt>Gross profit</dt><dd><%= fmtINR(month.gross) %></dd></div>
+      <div class="flex justify-between"><dt>Expenses</dt><dd>−<%= fmtINR(month.expenses) %></dd></div>
+      <div class="flex justify-between border-t border-sage/60 pt-2 font-medium text-base"><dt>Net profit</dt><dd class="<%= month.net < 0 ? 'text-danger' : '' %>"><%= fmtINR(month.net) %></dd></div>
+    </dl>
+    <p class="mt-3 text-forest/70">Sales include credit bills that are not yet collected.</p>
+  </section>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-2 mt-4">
+  <section class="bg-cream rounded-3xl p-6 text-sm">
+    <h2 class="font-serif text-xl">Stock needing attention</h2>
+    <% if (!alerts.expired.length && !alerts.soon.length && !alerts.low.length) { %><p class="mt-3">Nothing needs attention. Stock is fresh and above its alert levels.</p><% } %>
+    <% if (alerts.expired.length) { %><h3 class="mt-4 font-medium text-danger">Expired, blocked from sale</h3><ul class="mt-1 grid gap-1">
+      <% alerts.expired.forEach(p => { %><li><a href="/products/<%= p._id %>" class="underline underline-offset-4"><%= p.name %></a>: <%= p.expiredQty %> <%= p.unit %></li><% }) %></ul><% } %>
+    <% if (alerts.soon.length) { %><h3 class="mt-4 font-medium text-warn">Expiring within 30 days</h3><ul class="mt-1 grid gap-1">
+      <% alerts.soon.forEach(s => { %><li><a href="/products/<%= s.p._id %>" class="underline underline-offset-4"><%= s.p.name %></a>, batch <%= s.b.batchNo %>: <%= s.b.qty %> <%= s.p.unit %> <span class="rounded-full px-2 py-0.5 text-xs <%= s.info.cls %>"><%= s.info.label %></span></li><% }) %></ul><% } %>
+    <% if (alerts.low.length) { %><h3 class="mt-4 font-medium text-warn">Low or out of stock</h3><ul class="mt-1 grid gap-1">
+      <% alerts.low.forEach(p => { %><li><a href="/products/<%= p._id %>" class="underline underline-offset-4"><%= p.name %></a>: <%= p.stock %> <%= p.unit %> left (alert at <%= p.minStock %>)</li><% }) %></ul><% } %>
+  </section>
+  <section class="bg-cream rounded-3xl p-6 text-sm">
+    <h2 class="font-serif text-xl">Overdue udhaar</h2>
+    <% if (!udhaar.overdue.length) { %><p class="mt-3">No overdue payments.</p><% } else { %>
+    <ul class="mt-3 grid gap-3">
+      <% udhaar.overdue.forEach(r => { const di = dueInfo(r.nextDue); %>
+      <li class="flex flex-wrap items-center justify-between gap-2"><a href="/farmers/<%= r._id %>" class="underline underline-offset-4"><%= r.name %><%= r.village ? ', ' + r.village : '' %></a>
+        <span><strong><%= fmtINR(r.balance) %></strong> <span class="rounded-full px-2 py-0.5 text-xs <%= di.cls %>"><%= di.label %></span></span></li>
+      <% }) %>
+    </ul><% } %>
+  </section>
+</div>
+<%- include('../partials/footer') %>

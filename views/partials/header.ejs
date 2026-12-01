@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Krishi Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<!-- Tailwind via CDN keeps setup to zero; swap to the Tailwind CLI later if you want a build step -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { forest:'#2D4739', leaf:'#639A66', sage:'#BCB382', wheat:'#E5C687', brand:'#09814A', cream:'#FBF3DE', danger:'#B3382C', warn:'#C9821B' },
+  fontFamily: { serif:['Fraunces','Georgia','serif'], sans:['"DM Sans"','"Noto Sans Devanagari"','system-ui','sans-serif'] }
+}}};
+</script>
+<link rel="stylesheet" href="/css/loader.css">
+<style>.seen #loader{display:none}@media print{#loader{display:none!important}body{background:#fff!important}}</style>
+<script>try{if(sessionStorage.getItem('krishi_loaded')&&!/[?&]loader=1/.test(location.search))document.documentElement.classList.add('seen')}catch(e){}</script>
+</head>
+<body class="bg-wheat/60 text-forest font-sans min-h-screen">
+<%- include('loader') %>
+<%- include('nav') %>
+<main class="max-w-6xl mx-auto px-4 pb-16">

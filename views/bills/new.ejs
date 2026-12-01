@@ -1,0 +1,52 @@
+<%- include('../partials/header', { title: 'New bill' }) %>
+<% const f = 'bg-wheat/40 rounded-2xl px-4 py-2.5 w-full focus:outline-brand'; %>
+<h1 class="font-serif text-3xl md:text-4xl mt-10">New bill</h1>
+<% if (error) { %><p class="mt-4 rounded-2xl bg-danger/10 text-danger px-4 py-3"><%= error %></p><% } %>
+<script type="application/json" id="products-data"><%- JSON.stringify(products).replace(/</g, '\\u003c') %></script>
+<script type="application/json" id="initial-data"><%- JSON.stringify(initial).replace(/</g, '\\u003c') %></script>
+
+<form id="bill-form" method="post" action="/bills" class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="lg:col-span-2 bg-cream rounded-3xl p-6 self-start">
+    <h2 class="font-serif text-xl">Items</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="text-forest/70"><tr><th class="pb-2 pr-3 font-medium">Product</th><th class="pb-2 pr-3 font-medium w-28">Quantity</th><th class="pb-2 pr-3 font-medium">Rate</th><th class="pb-2 pr-3 font-medium">Amount</th><th></th></tr></thead>
+        <tbody id="items" class="align-top"></tbody>
+      </table>
+    </div>
+    <p id="no-rows" class="hidden mt-3 text-danger">Add at least one item.</p>
+    <button type="button" id="add-row" class="mt-4 rounded-full px-5 py-2.5 bg-sage/50 hover:bg-sage">Add item</button>
+    <p class="mt-4 text-sm text-forest/70">Stock is taken from the batch that expires first. Expired batches can't be sold.</p>
+  </section>
+
+  <aside class="grid gap-6 content-start">
+    <section class="bg-cream rounded-3xl p-6 grid gap-3">
+      <h2 class="font-serif text-xl">Customer</h2>
+      <label class="text-sm">Farmer
+        <select name="farmer" id="farmer" class="<%= f %> mt-1">
+          <option value="">Walk-in customer</option>
+          <% farmers.forEach(fm => { %><option value="<%= fm._id %>" <%= String(initial.farmer) === String(fm._id) ? 'selected' : '' %>><%= fm.name %><%= fm.village ? ' (' + fm.village + ')' : '' %><%= fm.balance > 0 ? ' · pending ' + fmtINR(fm.balance) : '' %></option><% }) %>
+        </select></label>
+      <div id="name-wrap"><label class="text-sm">Customer name (optional)<input name="customerName" value="<%= initial.customerName %>" class="<%= f %> mt-1"></label></div>
+    </section>
+
+    <section class="bg-cream rounded-3xl p-6 grid gap-3">
+      <h2 class="font-serif text-xl">Payment</h2>
+      <div class="flex gap-5">
+        <label class="flex items-center gap-2"><input type="radio" name="paymentType" value="cash" id="pay-cash" <%= initial.paymentType !== 'credit' ? 'checked' : '' %> class="accent-[#09814A]"> Cash</label>
+        <label class="flex items-center gap-2"><input type="radio" name="paymentType" value="credit" id="pay-credit" <%= initial.paymentType === 'credit' ? 'checked' : '' %> class="accent-[#09814A]"> Credit (udhaar)</label>
+      </div>
+      <div id="due-wrap"><label class="text-sm">Pay by<input type="date" name="dueDate" id="due" value="<%= initial.dueDate %>" class="<%= f %> mt-1"></label></div>
+      <p class="text-sm text-forest/70">Credit needs a farmer. The amount is added to their ledger.</p>
+    </section>
+
+    <section class="bg-cream rounded-3xl p-6 grid gap-3">
+      <div class="flex justify-between"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <label class="flex items-center justify-between gap-3">Discount (₹)<input name="discount" id="discount" type="number" min="0" step="0.01" value="<%= initial.discount %>" class="<%= f %> max-w-[8rem] text-right"></label>
+      <div class="flex justify-between font-serif text-2xl border-t border-sage/60 pt-3"><span>Total</span><span id="total">₹0</span></div>
+      <button class="bg-forest text-cream rounded-full px-5 py-3 hover:bg-brand">Save bill</button>
+    </section>
+  </aside>
+</form>
+<script src="/js/bill.js"></script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,45 @@
+<%- include('../partials/header', { title: 'Products' }) %>
+<div class="flex flex-wrap items-end justify-between gap-3 mt-10">
+  <h1 class="font-serif text-3xl md:text-4xl">Products</h1>
+  <a href="/products/new" class="bg-forest text-cream rounded-full px-5 py-2.5 hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Add product</a>
+</div>
+
+<form method="get" class="mt-6 flex flex-wrap gap-3">
+  <input name="q" value="<%= q %>" placeholder="Search by name" class="bg-cream rounded-full px-5 py-2.5 w-full sm:w-72 focus:outline-brand">
+  <select name="category" class="bg-cream rounded-full px-5 py-2.5 focus:outline-brand">
+    <option value="">All categories</option>
+    <% categories.forEach(c => { %><option value="<%= c %>" <%= c === category ? 'selected' : '' %>><%= c %></option><% }) %>
+  </select>
+  <button class="bg-sage/60 rounded-full px-5 py-2.5 hover:bg-sage">Filter</button>
+</form>
+
+<% if (!products.length) { %>
+  <div class="mt-10 bg-cream rounded-3xl p-10 text-center">
+    <p class="font-serif text-2xl"><%= (q || category) ? 'No products match this search' : 'No products yet' %></p>
+    <p class="mt-2"><%= (q || category) ? 'Try a different name or clear the filter.' : 'Add your first product, then record its batches with expiry dates.' %></p>
+  </div>
+<% } else { %>
+  <div class="mt-6 bg-cream rounded-3xl overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="text-forest/70">
+        <tr><th class="px-6 py-4 font-medium">Product</th><th class="px-4 py-4 font-medium">Category</th><th class="px-4 py-4 font-medium">Price</th><th class="px-4 py-4 font-medium">Stock</th><th class="px-4 py-4 font-medium">Nearest expiry</th><th class="px-6 py-4 font-medium">Status</th></tr>
+      </thead>
+      <tbody class="divide-y divide-sage/40">
+        <% products.forEach(p => {
+             const stock = p.stock;
+             const st = stock === 0 ? { t: 'Out of stock', c: 'bg-danger/10 text-danger' } : stock <= p.minStock ? { t: 'Low stock', c: 'bg-warn/15 text-warn' } : { t: 'In stock', c: 'bg-brand/10 text-brand' };
+             const ne = p.nearestExpiry ? expiryInfo(p.nearestExpiry) : null; %>
+        <tr class="hover:bg-wheat/30">
+          <td class="px-6 py-4"><a href="/products/<%= p._id %>" class="font-medium underline-offset-4 hover:underline"><%= p.name %></a><% if (p.nameHi) { %><div class="text-forest/60"><%= p.nameHi %></div><% } %></td>
+          <td class="px-4 py-4"><%= p.category %></td>
+          <td class="px-4 py-4">₹<%= p.price %> / <%= p.unit %></td>
+          <td class="px-4 py-4"><%= stock %> <%= p.unit %><% if (p.expiredQty > 0) { %><div class="text-danger"><%= p.expiredQty %> expired</div><% } %></td>
+          <td class="px-4 py-4"><% if (ne) { %><%= fmtDate(p.nearestExpiry) %> <span class="ml-1 rounded-full px-2 py-0.5 text-xs <%= ne.cls %>"><%= ne.label %></span><% } else { %>–<% } %></td>
+          <td class="px-6 py-4"><span class="rounded-full px-3 py-1 text-xs <%= st.c %>"><%= st.t %></span></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

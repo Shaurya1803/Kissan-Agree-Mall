@@ -1,0 +1,12 @@
+<% const links = [['/', 'Dashboard'], ['/bills', 'Bills'], ['/products', 'Products'], ['/farmers', 'Farmers'], ['/expenses', 'Expenses'], ['/reports', 'Reports']]; %>
+<header class="px-4 pt-4 print:hidden">
+  <nav data-emerge class="pre max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-cream rounded-3xl md:rounded-full px-6 py-3 shadow-[0_6px_24px_rgba(45,71,57,.12)]">
+    <a href="/" class="font-serif text-xl"><%= shop.name %></a>
+    <div class="flex flex-wrap items-center gap-1 text-sm">
+      <% links.forEach(l => { const on = l[0] === '/' ? currentPath === '/' : currentPath.startsWith(l[0]); %>
+        <a href="<%= l[0] %>" class="px-3 py-2 rounded-full <%= on ? 'bg-forest text-cream' : 'hover:bg-wheat/50' %>"><%= l[1] %></a>
+      <% }) %>
+      <a href="/bills/new" class="ml-1 px-4 py-2 rounded-full bg-brand text-cream hover:bg-forest">New bill</a>
+    </div>
+  </nav>
+</header>

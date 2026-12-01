@@ -1,0 +1,39 @@
+:root{--forest:#2D4739;--leaf:#639A66;--sage:#BCB382;--wheat:#E5C687;--green:#09814A;--cream:#FBF3DE;
+--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif}
+.pre{opacity:0}
+
+#loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:1.25rem;
+  background:var(--wheat);text-align:center;padding:1.5rem;transition:opacity .25s ease,visibility .25s}
+#loader.done{opacity:0;visibility:hidden}
+#loader svg{width:min(52vw,220px);height:auto;overflow:visible}
+#loader h2{font:500 clamp(1.6rem,4vw,2.2rem)/1.15 var(--serif);margin:0;letter-spacing:-.01em}
+#loader p{margin:.35rem 0 0;font-size:.95rem;color:#4a5d4f}
+.pill{background:var(--cream);border-radius:999px;padding:.9rem 2rem;box-shadow:0 6px 24px rgba(45,71,57,.12)}
+
+.sk{fill:none;stroke:var(--forest);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sway{transform-origin:100px 160px;animation:sway 2.4s ease-in-out infinite alternate}
+.reset{animation:reset 3.8s linear infinite}
+.ground{stroke-dasharray:160;animation:ground 3.8s ease-out infinite}
+.seed{fill:var(--sage);transform-box:fill-box;transform-origin:50% 100%;animation:seed 3.8s ease-out infinite}
+.stem{stroke-width:3;stroke-dasharray:80;animation:stem 3.8s ease-in-out infinite}
+.leaf{transform-box:fill-box;animation:grow 3.8s cubic-bezier(.3,1.4,.5,1) infinite;transform:scale(0)}
+.l1{fill:var(--leaf);transform-origin:100% 100%;--a:42%;--b:60%}
+.l2{fill:var(--green);transform-origin:0% 100%;--a:54%;--b:72%}
+.l3{fill:var(--leaf);transform-origin:50% 100%;--a:66%;--b:82%}
+.vein{stroke-width:1.2;opacity:.7}
+
+@keyframes reset{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes ground{0%{stroke-dashoffset:160}22%,100%{stroke-dashoffset:0}}
+@keyframes seed{0%,6%{transform:scale(0)}16%{transform:scale(1)}34%,100%{transform:scale(1);opacity:.0}}
+@keyframes stem{0%,16%{stroke-dashoffset:80}50%,100%{stroke-dashoffset:0}}
+@keyframes grow{0%,40%{transform:scale(0)}60%,100%{transform:scale(1)}}
+.l1{animation-name:g1}.l2{animation-name:g2}.l3{animation-name:g3}
+@keyframes g1{0%,42%{transform:scale(0)}60%,100%{transform:scale(1)}}
+@keyframes g2{0%,54%{transform:scale(0)}72%,100%{transform:scale(1)}}
+@keyframes g3{0%,66%{transform:scale(0)}82%,100%{transform:scale(1)}}
+
+@media (prefers-reduced-motion:reduce){
+  #loader *{animation:none!important}
+  .leaf{transform:scale(1)} .seed{opacity:0}
+}

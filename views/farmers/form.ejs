@@ -1,0 +1,16 @@
+<%- include('../partials/header', { title: isNew ? 'Add farmer' : 'Edit farmer' }) %>
+<% const f = 'w-full bg-cream rounded-2xl px-4 py-3 focus:outline-brand'; %>
+<div class="max-w-xl mx-auto mt-10">
+  <h1 class="font-serif text-3xl md:text-4xl"><%= isNew ? 'Add farmer' : 'Edit ' + farmer.name %></h1>
+  <% if (error) { %><p class="mt-4 rounded-2xl bg-danger/10 text-danger px-4 py-3"><%= error %></p><% } %>
+  <form method="post" action="<%= isNew ? '/farmers' : '/farmers/' + farmer._id + '?_method=PUT' %>" class="mt-6 grid gap-5">
+    <label>Name<input name="name" required value="<%= farmer.name || '' %>" class="<%= f %> mt-1"></label>
+    <label>Mobile number<input name="phone" inputmode="numeric" maxlength="10" value="<%= farmer.phone || '' %>" class="<%= f %> mt-1" placeholder="10 digits"></label>
+    <label>Village<input name="village" value="<%= farmer.village || '' %>" class="<%= f %> mt-1"></label>
+    <div class="flex gap-3">
+      <button class="bg-forest text-cream rounded-full px-6 py-3 hover:bg-brand"><%= isNew ? 'Save farmer' : 'Save changes' %></button>
+      <a href="<%= isNew ? '/farmers' : '/farmers/' + farmer._id %>" class="rounded-full px-6 py-3 bg-sage/50 hover:bg-sage">Cancel</a>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>
